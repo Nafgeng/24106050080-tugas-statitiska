@@ -1,0 +1,133 @@
+#include <iostream>
+#include <vector>
+#include <numeric>
+#include <algorithm>
+#include <map>
+
+// Fungsi untuk menghitung mean (rata-rata)
+double calculateMean(const std::vector<double>& data) {
+    if (data.empty()) {
+        return 0.0;
+    }
+    double sum = std::accumulate(data.begin(), data.end(), 0.0);
+    return sum / data.size();
+}
+
+// Fungsi untuk menghitung median (nilai tengah)
+double calculateMedian(std::vector<double>& data) {
+    if (data.empty()) {
+        return 0.0;
+    }
+    std::sort(data.begin(), data.end());
+    size_t n = data.size();
+    if (n % 2 == 1) {
+        return data[n / 2];
+    } else {
+        return (data[n / 2 - 1] + data[n / 2]) / 2.0;
+    }
+}
+
+// Fungsi untuk menghitung modus (nilai yang paling sering muncul)
+std::vector<double> calculateMode(const std::vector<double>& data) {
+    if (data.empty()) {
+        return {};
+    }
+    std::map<double, int> freqMap;
+    for (double val : data) {
+        freqMap[val]++;
+    }
+
+    int maxFreq = 0;
+    for (const auto& pair : freqMap) {
+        if (pair.second > maxFreq) {
+            maxFreq = pair.second;
+        }
+    }
+    
+    std::vector<double> modes;
+    if (maxFreq > 1) {
+        for (const auto& pair : freqMap) {
+            if (pair.second == maxFreq) {
+                modes.push_back(pair.first);
+            }
+        }
+    }
+    return modes;
+}
+
+// Fungsi untuk menghitung kuartil
+std::vector<double> calculateQuartiles(std::vector<double>& data) {
+    if (data.empty()) {
+        return {};
+    }
+    std::sort(data.begin(), data.end());
+    
+    size_t n = data.size();
+    
+    // Q1
+    std::vector<double> lowerHalf(data.begin(), data.begin() + n / 2);
+    double q1 = calculateMedian(lowerHalf);
+    
+    // Q2 (Median)
+    double q2 = calculateMedian(data);
+    
+    // Q3
+    std::vector<double> upperHalf;
+    if (n % 2 == 1) {
+        upperHalf.assign(data.begin() + n / 2 + 1, data.end());
+    } else {
+        upperHalf.assign(data.begin() + n / 2, data.end());
+    }
+    double q3 = calculateMedian(upperHalf);
+    
+    return {q1, q2, q3};
+}
+
+int main() {
+    std::vector<double> data;
+    double inputNumber;
+    const int dataCount = 10; // Jumlah data yang akan dimasukkan
+
+    std::cout << "Masukkan " << dataCount << " angka:" << std::endl;
+    for (int i = 0; i < dataCount; ++i) {
+        std::cout << "Angka ke-" << i + 1 << ": ";
+        std::cin >> inputNumber;
+        data.push_back(inputNumber);
+    }
+    
+    std::cout << "\nData yang dimasukkan: ";
+    for (double val : data) {
+        std::cout << val << " ";
+    }
+    std::cout << std::endl;
+    
+    // Menghitung Mean
+    double mean = calculateMean(data);
+    std::cout << "Mean (Rata-rata): " << mean << std::endl;
+    
+    // Menghitung Median
+    std::vector<double> sortedData = data; // Buat salinan untuk median
+    double median = calculateMedian(sortedData);
+    std::cout << "Median (Nilai Tengah): " << median << std::endl;
+
+    // Menghitung Modus
+    std::vector<double> modes = calculateMode(data);
+    std::cout << "Modus (Nilai Paling Sering Muncul): ";
+    if (modes.empty()) {
+        std::cout << "Tidak ada modus (semua nilai unik atau frekuensi sama)";
+    } else {
+        for (double val : modes) {
+            std::cout << val << " ";
+        }
+    }
+    std::cout << std::endl;
+
+    // Menghitung Kuartil
+    std::vector<double> quartiles = calculateQuartiles(sortedData);
+    std::cout << "Kuartil: " << std::endl;
+    std::cout << "  - Q1 (Kuartil Bawah): " << quartiles[0] << std::endl;
+    std::cout << "  - Q2 (Median): " << quartiles[1] << std::endl;
+    std::cout << "  - Q3 (Kuartil Atas): " << quartiles[2] << std::endl;
+    
+    return 0;
+}
